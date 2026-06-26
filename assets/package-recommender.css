@@ -1,0 +1,820 @@
+/* ==========================================================================
+   Package Recommender — Premium Baby Naming
+   Shopify Sense Theme · OS 2.0
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Colors */
+  --fbn-primary: #24344e;
+  --fbn-primary-hover: #304766;
+  --fbn-gold: #c6a46a;
+  --fbn-bg: #fbf8f3;
+  --fbn-card: #fffcf8;
+  --fbn-heading: #24344e;
+  --fbn-body: #62656d;
+  --fbn-border: #e8ded2;
+  --fbn-progress-bg: #ece7df;
+  --fbn-ivory: #faf6ef;
+  --fbn-white: #ffffff;
+
+  /* Typography */
+  --fbn-font-heading: "Playfair Display", Georgia, serif;
+  --fbn-font-body: "Manrope", sans-serif;
+  --fbn-fs-question: 38px;
+  --fbn-fs-body: 18px;
+  --fbn-fs-btn: 16px;
+  --fbn-fw-heading: 500;
+  --fbn-fw-body: 400;
+  --fbn-fw-btn: 600;
+  --fbn-lh-heading: 1.25;
+  --fbn-lh-body: 1.65;
+
+  /* Spacing */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 36px;
+  --space-5: 48px;
+  --space-6: 72px;
+  --fbn-section-top: 100px;
+  --fbn-section-bottom: 100px;
+  --fbn-container-width: 1180px;
+  --fbn-card-padding: 36px;
+  --fbn-question-gap: 40px;
+  --fbn-card-gap: 24px;
+
+  /* Border Radius */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 10px 25px rgba(22, 31, 52, 0.05);
+  --shadow-lg: 0 20px 50px rgba(22, 31, 52, 0.08);
+  --shadow-card: 0 15px 40px rgba(22, 31, 52, 0.06);
+  --shadow-card-hover: 0 25px 60px rgba(22, 31, 52, 0.08);
+
+  /* Transitions */
+  --fbn-transition-fast: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --fbn-transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --fbn-transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --fbn-btn-min-height: 58px;
+  --fbn-progress-height: 10px;
+  --fbn-recommendation-max: 720px;
+  --fbn-lift-hover: -6px;
+  --fbn-lift-btn: -2px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Keyframe Animations
+   -------------------------------------------------------------------------- */
+
+@keyframes fbn-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fbn-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fbn-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fbn-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fbn-progress-fill {
+  from {
+    width: 0%;
+  }
+}
+
+@keyframes fbn-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes fbn-pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+}
+
+@keyframes fbn-spinner {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fbn-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Section Shell
+   -------------------------------------------------------------------------- */
+
+.package-recommender {
+  position: relative;
+  width: 100%;
+  padding-top: var(--fbn-section-top);
+  padding-bottom: var(--fbn-section-bottom);
+  background-color: var(--fbn-bg);
+  color: var(--fbn-body);
+  font-family: var(--fbn-font-body);
+  font-size: var(--fbn-fs-body);
+  font-weight: var(--fbn-fw-body);
+  line-height: var(--fbn-lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.package-recommender *,
+.package-recommender *::before,
+.package-recommender *::after {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   4. Container
+   -------------------------------------------------------------------------- */
+
+.package-recommender__container {
+  width: 100%;
+  max-width: var(--fbn-container-width);
+  margin-inline: auto;
+  padding-inline: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   5. Progress Bar
+   -------------------------------------------------------------------------- */
+
+.package-recommender__progress {
+  width: 100%;
+  height: var(--fbn-progress-height);
+  margin-bottom: var(--fbn-question-gap);
+  background-color: var(--fbn-progress-bg);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.package-recommender__progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background-color: var(--fbn-primary);
+  border-radius: var(--radius-pill);
+  transition: width var(--fbn-transition-slow) cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fbn-progress-fill var(--fbn-transition-slow) ease-out;
+}
+
+.package-recommender__progress-fill.is-animated {
+  animation: fbn-progress-fill 600ms ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   6. Question Block
+   -------------------------------------------------------------------------- */
+
+.package-recommender__question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fbn-question-gap);
+  animation: fbn-fade-up var(--fbn-transition-slow) ease-out both;
+}
+
+.package-recommender__question-heading {
+  margin: 0;
+  color: var(--fbn-heading);
+  font-family: var(--fbn-font-heading);
+  font-size: var(--fbn-fs-question);
+  font-weight: var(--fbn-fw-heading);
+  line-height: var(--fbn-lh-heading);
+  letter-spacing: -0.02em;
+}
+
+.package-recommender__question-subtext {
+  margin: calc(var(--space-1) * -1) 0 0;
+  color: var(--fbn-body);
+  font-size: var(--fbn-fs-body);
+  line-height: var(--fbn-lh-body);
+}
+
+/* --------------------------------------------------------------------------
+   7. Question Options Grid
+   -------------------------------------------------------------------------- */
+
+.package-recommender__options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--fbn-card-gap);
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   8. Question Option Cards
+   -------------------------------------------------------------------------- */
+
+.package-recommender__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 120px;
+  padding: var(--fbn-card-padding);
+  background-color: var(--fbn-card);
+  border: 2px solid var(--fbn-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  color: var(--fbn-body);
+  font-family: var(--fbn-font-body);
+  font-size: var(--fbn-fs-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--fbn-transition-base),
+    border-color var(--fbn-transition-base),
+    box-shadow var(--fbn-transition-base),
+    background-color var(--fbn-transition-base);
+}
+
+.package-recommender__option:hover {
+  transform: translateY(var(--fbn-lift-hover));
+  border-color: var(--fbn-gold);
+  box-shadow: var(--shadow-card-hover);
+  background-color: var(--fbn-card);
+}
+
+.package-recommender__option.is-selected,
+.package-recommender__option[aria-checked="true"],
+.package-recommender__option[aria-pressed="true"] {
+  transform: scale(1.02);
+  border-color: var(--fbn-gold);
+  background-color: var(--fbn-ivory);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.package-recommender__option:focus {
+  outline: none;
+}
+
+.package-recommender__option:focus-visible {
+  outline: 3px solid var(--fbn-gold);
+  outline-offset: 3px;
+}
+
+.package-recommender__option-label {
+  margin: 0;
+  color: var(--fbn-heading);
+  font-family: var(--fbn-font-heading);
+  font-size: calc(var(--fbn-fs-body) + 2px);
+  font-weight: var(--fbn-fw-heading);
+  line-height: 1.35;
+}
+
+.package-recommender__option-description {
+  margin: 0;
+  color: var(--fbn-body);
+  font-size: calc(var(--fbn-fs-body) - 1px);
+  line-height: 1.55;
+}
+
+.package-recommender__option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background-color: var(--fbn-ivory);
+  color: var(--fbn-primary);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.package-recommender__option.is-selected .package-recommender__option-icon,
+.package-recommender__option[aria-checked="true"] .package-recommender__option-icon {
+  background-color: rgba(198, 164, 106, 0.15);
+  color: var(--fbn-gold);
+}
+
+/* --------------------------------------------------------------------------
+   9. Buttons
+   -------------------------------------------------------------------------- */
+
+.package-recommender__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.package-recommender__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--fbn-btn-min-height);
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--fbn-font-body);
+  font-size: var(--fbn-fs-btn);
+  font-weight: var(--fbn-fw-btn);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fbn-transition-fast),
+    transform var(--fbn-transition-fast),
+    box-shadow var(--fbn-transition-fast),
+    color var(--fbn-transition-fast);
+}
+
+.package-recommender__btn:focus {
+  outline: none;
+}
+
+.package-recommender__btn:focus-visible {
+  outline: 3px solid var(--fbn-gold);
+  outline-offset: 3px;
+}
+
+.package-recommender__btn--primary {
+  background-color: var(--fbn-primary);
+  color: var(--fbn-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.package-recommender__btn--primary:hover {
+  background-color: var(--fbn-primary-hover);
+  transform: translateY(var(--fbn-lift-btn));
+  box-shadow: var(--shadow-lg);
+}
+
+.package-recommender__btn--primary:active {
+  transform: translateY(0);
+}
+
+.package-recommender__btn--secondary {
+  background-color: transparent;
+  color: var(--fbn-primary);
+  border: 2px solid var(--fbn-border);
+}
+
+.package-recommender__btn--secondary:hover {
+  border-color: var(--fbn-gold);
+  transform: translateY(var(--fbn-lift-btn));
+}
+
+.package-recommender__btn--full {
+  width: 100%;
+}
+
+.package-recommender__btn:disabled,
+.package-recommender__btn.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   10. Loading Screen
+   -------------------------------------------------------------------------- */
+
+.package-recommender__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 360px;
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  animation: fbn-fade-in var(--fbn-transition-slow) ease-out both;
+}
+
+.package-recommender__loading.is-hidden {
+  display: none;
+}
+
+.package-recommender__loading-title {
+  margin: 0;
+  color: var(--fbn-heading);
+  font-family: var(--fbn-font-heading);
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: var(--fbn-fw-heading);
+  line-height: var(--fbn-lh-heading);
+  letter-spacing: -0.02em;
+  animation: fbn-pulse 2.4s ease-in-out infinite;
+}
+
+.package-recommender__loading-subtitle {
+  margin: 0;
+  max-width: 420px;
+  color: var(--fbn-body);
+  font-size: var(--fbn-fs-body);
+  line-height: var(--fbn-lh-body);
+  animation: fbn-fade-in var(--fbn-transition-slow) ease-out 200ms both;
+}
+
+.package-recommender__loading-progress {
+  width: 100%;
+  max-width: 320px;
+  height: var(--fbn-progress-height);
+  background-color: var(--fbn-progress-bg);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.package-recommender__loading-progress-fill {
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    var(--fbn-primary) 0%,
+    var(--fbn-primary-hover) 50%,
+    var(--fbn-primary) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--radius-pill);
+  animation: fbn-shimmer 1.8s ease-in-out infinite;
+}
+
+.package-recommender__loading-spinner {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.package-recommender__loading-spinner::before,
+.package-recommender__loading-spinner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.package-recommender__loading-spinner::before {
+  border: 2px solid var(--fbn-border);
+  animation: fbn-pulse-ring 2s ease-in-out infinite;
+}
+
+.package-recommender__loading-spinner::after {
+  border: 2px solid transparent;
+  border-top-color: var(--fbn-gold);
+  border-right-color: var(--fbn-primary);
+  animation: fbn-spinner 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   11. Recommendation Card (Hero)
+   -------------------------------------------------------------------------- */
+
+.package-recommender__recommendation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--fbn-recommendation-max);
+  margin-inline: auto;
+  padding: var(--fbn-card-padding);
+  background-color: var(--fbn-card);
+  border: 1px solid var(--fbn-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  animation: fbn-scale-in var(--fbn-transition-slow) ease-out both;
+}
+
+.package-recommender__recommendation:hover {
+  box-shadow: var(--shadow-card-hover);
+  transition: box-shadow var(--fbn-transition-base);
+}
+
+.package-recommender__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--fbn-ivory);
+  border: 1px solid var(--fbn-border);
+  border-radius: var(--radius-pill);
+  color: var(--fbn-gold);
+  font-family: var(--fbn-font-body);
+  font-size: 14px;
+  font-weight: var(--fbn-fw-btn);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  animation: fbn-slide-in var(--fbn-transition-slow) ease-out 100ms both;
+}
+
+.package-recommender__package-name {
+  margin: 0;
+  color: var(--fbn-heading);
+  font-family: var(--fbn-font-heading);
+  font-size: clamp(32px, 6vw, 48px);
+  font-weight: var(--fbn-fw-heading);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  animation: fbn-fade-up var(--fbn-transition-slow) ease-out 150ms both;
+}
+
+.package-recommender__description {
+  margin: 0;
+  max-width: 540px;
+  color: var(--fbn-body);
+  font-size: var(--fbn-fs-body);
+  line-height: var(--fbn-lh-body);
+  animation: fbn-fade-up var(--fbn-transition-slow) ease-out 250ms both;
+}
+
+.package-recommender__benefits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  animation: fbn-fade-up var(--fbn-transition-slow) ease-out 350ms both;
+}
+
+.package-recommender__benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--fbn-ivory);
+  border-radius: var(--radius-sm);
+  color: var(--fbn-body);
+  font-size: calc(var(--fbn-fs-body) - 1px);
+  line-height: 1.5;
+}
+
+.package-recommender__benefit::before {
+  content: "✓";
+  flex-shrink: 0;
+  color: var(--fbn-gold);
+  font-weight: var(--fbn-fw-btn);
+}
+
+.package-recommender__price {
+  margin: 0;
+  color: var(--fbn-heading);
+  font-family: var(--fbn-font-heading);
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: var(--fbn-fw-heading);
+  line-height: 1.2;
+}
+
+.package-recommender__cta {
+  width: 100%;
+  margin-top: var(--space-1);
+  animation: fbn-fade-up var(--fbn-transition-slow) ease-out 450ms both;
+}
+
+/* --------------------------------------------------------------------------
+   12. Step Navigation / Footer
+   -------------------------------------------------------------------------- */
+
+.package-recommender__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--fbn-border);
+}
+
+.package-recommender__step-indicator {
+  color: var(--fbn-body);
+  font-size: 14px;
+  font-weight: var(--fbn-fw-btn);
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   13. Visibility Utilities
+   -------------------------------------------------------------------------- */
+
+.package-recommender__panel {
+  animation: fbn-fade-up var(--fbn-transition-slow) ease-out both;
+}
+
+.package-recommender__panel.is-hidden,
+.package-recommender__question.is-hidden,
+.package-recommender__recommendation.is-hidden {
+  display: none;
+}
+
+.package-recommender__panel.is-active {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   14. Tablet Breakpoint
+   -------------------------------------------------------------------------- */
+
+@media screen and (max-width: 1024px) {
+  :root {
+    --fbn-fs-question: 30px;
+    --fbn-fs-body: 17px;
+    --fbn-card-padding: 28px;
+    --fbn-section-top: 80px;
+    --fbn-section-bottom: 80px;
+  }
+
+  .package-recommender__options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. Mobile Breakpoint
+   -------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+  :root {
+    --fbn-fs-question: 26px;
+    --fbn-fs-body: 16px;
+    --fbn-card-padding: 22px;
+    --fbn-question-gap: 28px;
+    --fbn-section-top: 64px;
+    --fbn-section-bottom: 64px;
+  }
+
+  .package-recommender__container {
+    padding-inline: var(--space-2);
+  }
+
+  .package-recommender__options {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .package-recommender__option {
+    width: 100%;
+    min-height: auto;
+  }
+
+  .package-recommender__option:hover {
+    transform: none;
+  }
+
+  .package-recommender__option.is-selected,
+  .package-recommender__option[aria-checked="true"],
+  .package-recommender__option[aria-pressed="true"] {
+    transform: scale(1.01);
+  }
+
+  .package-recommender__actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .package-recommender__btn {
+    width: 100%;
+    min-height: var(--fbn-btn-min-height);
+  }
+
+  .package-recommender__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .package-recommender__recommendation {
+    padding: var(--fbn-card-padding) var(--space-2);
+    border-radius: var(--radius-lg);
+  }
+
+  .package-recommender__loading {
+    min-height: 280px;
+    padding: var(--space-4) var(--space-2);
+  }
+
+  .package-recommender__benefit {
+    padding: var(--space-2);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Reduced Motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .package-recommender *,
+  .package-recommender *::before,
+  .package-recommender *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .package-recommender__option:hover,
+  .package-recommender__option.is-selected,
+  .package-recommender__btn--primary:hover,
+  .package-recommender__btn--secondary:hover {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. High Contrast
+   -------------------------------------------------------------------------- */
+
+@media (prefers-contrast: more) {
+  .package-recommender__option {
+    border-width: 3px;
+  }
+
+  .package-recommender__option:focus-visible,
+  .package-recommender__btn:focus-visible {
+    outline-width: 4px;
+  }
+
+  .package-recommender__badge {
+    border-width: 2px;
+  }
+}
