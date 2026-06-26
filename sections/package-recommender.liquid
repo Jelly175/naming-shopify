@@ -1,0 +1,511 @@
+{%- comment -%}
+  Package Recommender
+  Multi-step questionnaire that guides customers to the correct package variant.
+  Styling and interactivity are handled by external assets (not included here).
+{%- endcomment -%}
+
+{%- liquid
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+-%}
+
+{%- comment -%} Minimal layout styles for Theme Editor preview only {%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ padding_top | times: 0.7 | round: 0 }}px;
+    padding-bottom: {{ padding_bottom | times: 0.7 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ padding_top }}px;
+      padding-bottom: {{ padding_bottom }}px;
+    }
+  }
+
+  #PackageRecommender-{{ section.id }} .package-recommender__step[hidden],
+  #PackageRecommender-{{ section.id }} .package-recommender__loading[hidden],
+  #PackageRecommender-{{ section.id }} .package-recommender__result[hidden] {
+    display: none;
+  }
+{%- endstyle -%}
+
+{%- comment -%} Main Section Wrapper {%- endcomment -%}
+<section
+  id="PackageRecommender-{{ section.id }}"
+  class="package-recommender section-{{ section.id }}-padding"
+  data-package-recommender
+  data-section-id="{{ section.id }}"
+  aria-labelledby="PackageRecommenderHeading-{{ section.id }}"
+>
+  <div class="package-recommender__container">
+
+    {%- comment -%} Section Header {%- endcomment -%}
+    <header class="package-recommender__header">
+      {%- if section.settings.heading != blank -%}
+        <h2
+          id="PackageRecommenderHeading-{{ section.id }}"
+          class="package-recommender__heading"
+        >
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="package-recommender__subheading">
+          {{ section.settings.subheading | escape }}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- comment -%} Progress & Step Indicator {%- endcomment -%}
+    <div
+      class="package-recommender__progress"
+      role="group"
+      aria-label="{{ 'package_recommender.progress_label' | t | default: 'Quiz progress' | escape }}"
+    >
+      <div
+        class="package-recommender__progress-bar"
+        role="progressbar"
+        aria-valuemin="1"
+        aria-valuemax="4"
+        aria-valuenow="1"
+        aria-labelledby="PackageRecommenderStepLabel-{{ section.id }}"
+        data-package-recommender-progress
+      >
+        <span class="package-recommender__progress-fill" data-package-recommender-progress-fill></span>
+      </div>
+
+      <p
+        id="PackageRecommenderStepLabel-{{ section.id }}"
+        class="package-recommender__step-label"
+        data-package-recommender-step-label
+        aria-live="polite"
+      >
+        <span class="package-recommender__step-label-text">
+          {{- 'package_recommender.step_label' | t: current: 1, total: 4 | default: 'Step 1 of 4' -}}
+        </span>
+      </p>
+    </div>
+
+    {%- comment -%} Questionnaire Form {%- endcomment -%}
+    <form
+      class="package-recommender__quiz"
+      id="PackageRecommenderForm-{{ section.id }}"
+      data-package-recommender-quiz
+      novalidate
+    >
+      {%- comment -%} Question 1: Who are you naming? {%- endcomment -%}
+      <fieldset
+        class="package-recommender__step package-recommender__step--active"
+        data-package-recommender-step
+        data-step="1"
+        aria-labelledby="PackageRecommenderQ1Legend-{{ section.id }}"
+      >
+        <legend
+          id="PackageRecommenderQ1Legend-{{ section.id }}"
+          class="package-recommender__question"
+        >
+          Who are you naming?
+        </legend>
+
+        <div
+          class="package-recommender__options package-recommender__options--cards"
+          role="radiogroup"
+          aria-required="true"
+          aria-labelledby="PackageRecommenderQ1Legend-{{ section.id }}"
+        >
+          <label class="package-recommender__card" data-package-recommender-card>
+            <input
+              class="package-recommender__input package-recommender__input--card visually-hidden"
+              type="radio"
+              name="package-recommender[baby-type]"
+              value="boy"
+              data-answer="baby-boy"
+              required
+            >
+            <span class="package-recommender__card-emoji" aria-hidden="true">👶</span>
+            <span class="package-recommender__card-label">Baby Boy</span>
+          </label>
+
+          <label class="package-recommender__card" data-package-recommender-card>
+            <input
+              class="package-recommender__input package-recommender__input--card visually-hidden"
+              type="radio"
+              name="package-recommender[baby-type]"
+              value="girl"
+              data-answer="baby-girl"
+            >
+            <span class="package-recommender__card-emoji" aria-hidden="true">👧</span>
+            <span class="package-recommender__card-label">Baby Girl</span>
+          </label>
+
+          <label class="package-recommender__card" data-package-recommender-card>
+            <input
+              class="package-recommender__input package-recommender__input--card visually-hidden"
+              type="radio"
+              name="package-recommender[baby-type]"
+              value="twins"
+              data-answer="twins"
+            >
+            <span class="package-recommender__card-emoji" aria-hidden="true">👶👶</span>
+            <span class="package-recommender__card-label">Twins</span>
+          </label>
+        </div>
+      </fieldset>
+
+      {%- comment -%} Question 2: Has your baby been born? {%- endcomment -%}
+      <fieldset
+        class="package-recommender__step"
+        data-package-recommender-step
+        data-step="2"
+        hidden
+        aria-labelledby="PackageRecommenderQ2Legend-{{ section.id }}"
+      >
+        <legend
+          id="PackageRecommenderQ2Legend-{{ section.id }}"
+          class="package-recommender__question"
+        >
+          Has your baby been born?
+        </legend>
+
+        <div
+          class="package-recommender__options package-recommender__options--radio"
+          role="radiogroup"
+          aria-required="true"
+          aria-labelledby="PackageRecommenderQ2Legend-{{ section.id }}"
+        >
+          <label class="package-recommender__radio">
+            <input
+              class="package-recommender__input package-recommender__input--radio"
+              type="radio"
+              name="package-recommender[birth-status]"
+              value="yes"
+              data-answer="born-yes"
+            >
+            <span class="package-recommender__radio-indicator" aria-hidden="true"></span>
+            <span class="package-recommender__radio-label">Yes</span>
+          </label>
+
+          <label class="package-recommender__radio">
+            <input
+              class="package-recommender__input package-recommender__input--radio"
+              type="radio"
+              name="package-recommender[birth-status]"
+              value="expected"
+              data-answer="born-expected"
+            >
+            <span class="package-recommender__radio-indicator" aria-hidden="true"></span>
+            <span class="package-recommender__radio-label">Expected</span>
+          </label>
+        </div>
+      </fieldset>
+
+      {%- comment -%} Question 3: What kind of help are you looking for? {%- endcomment -%}
+      <fieldset
+        class="package-recommender__step"
+        data-package-recommender-step
+        data-step="3"
+        hidden
+        aria-labelledby="PackageRecommenderQ3Legend-{{ section.id }}"
+      >
+        <legend
+          id="PackageRecommenderQ3Legend-{{ section.id }}"
+          class="package-recommender__question"
+        >
+          What kind of help are you looking for?
+        </legend>
+
+        <div
+          class="package-recommender__options package-recommender__options--cards"
+          role="radiogroup"
+          aria-required="true"
+          aria-labelledby="PackageRecommenderQ3Legend-{{ section.id }}"
+        >
+          <label class="package-recommender__card package-recommender__card--text" data-package-recommender-card>
+            <input
+              class="package-recommender__input package-recommender__input--card visually-hidden"
+              type="radio"
+              name="package-recommender[help-type]"
+              value="names-only"
+              data-answer="help-names-only"
+            >
+            <span class="package-recommender__card-label">
+              I just want thousands of premium names.
+            </span>
+          </label>
+
+          <label class="package-recommender__card package-recommender__card--text" data-package-recommender-card>
+            <input
+              class="package-recommender__input package-recommender__input--card visually-hidden"
+              type="radio"
+              name="package-recommender[help-type]"
+              value="personalized"
+              data-answer="help-personalized"
+            >
+            <span class="package-recommender__card-label">
+              I want personalized name recommendations.
+            </span>
+          </label>
+
+          <label class="package-recommender__card package-recommender__card--text" data-package-recommender-card>
+            <input
+              class="package-recommender__input package-recommender__input--card visually-hidden"
+              type="radio"
+              name="package-recommender[help-type]"
+              value="complete-guidance"
+              data-answer="help-complete-guidance"
+            >
+            <span class="package-recommender__card-label">
+              I want complete naming guidance.
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      {%- comment -%} Question 4: Would you like astrology included? {%- endcomment -%}
+      <fieldset
+        class="package-recommender__step"
+        data-package-recommender-step
+        data-step="4"
+        hidden
+        aria-labelledby="PackageRecommenderQ4Legend-{{ section.id }}"
+      >
+        <legend
+          id="PackageRecommenderQ4Legend-{{ section.id }}"
+          class="package-recommender__question"
+        >
+          Would you like astrology included?
+        </legend>
+
+        <div
+          class="package-recommender__options package-recommender__options--radio"
+          role="radiogroup"
+          aria-required="true"
+          aria-labelledby="PackageRecommenderQ4Legend-{{ section.id }}"
+        >
+          <label class="package-recommender__radio">
+            <input
+              class="package-recommender__input package-recommender__input--radio"
+              type="radio"
+              name="package-recommender[astrology]"
+              value="yes"
+              data-answer="astrology-yes"
+            >
+            <span class="package-recommender__radio-indicator" aria-hidden="true"></span>
+            <span class="package-recommender__radio-label">Yes</span>
+          </label>
+
+          <label class="package-recommender__radio">
+            <input
+              class="package-recommender__input package-recommender__input--radio"
+              type="radio"
+              name="package-recommender[astrology]"
+              value="no"
+              data-answer="astrology-no"
+            >
+            <span class="package-recommender__radio-indicator" aria-hidden="true"></span>
+            <span class="package-recommender__radio-label">No</span>
+          </label>
+        </div>
+      </fieldset>
+
+      {%- comment -%} Quiz Navigation {%- endcomment -%}
+      <nav
+        class="package-recommender__nav"
+        aria-label="{{ 'package_recommender.nav_label' | t | default: 'Quiz navigation' | escape }}"
+      >
+        <button
+          type="button"
+          class="package-recommender__btn package-recommender__btn--back"
+          data-package-recommender-back
+          disabled
+          aria-disabled="true"
+        >
+          <span class="package-recommender__btn-text">Back</span>
+        </button>
+
+        <button
+          type="button"
+          class="package-recommender__btn package-recommender__btn--next"
+          data-package-recommender-next
+          disabled
+          aria-disabled="true"
+        >
+          <span class="package-recommender__btn-text">Next</span>
+        </button>
+      </nav>
+    </form>
+
+    {%- comment -%} Loading State {%- endcomment -%}
+    <div
+      class="package-recommender__loading"
+      data-package-recommender-loading
+      hidden
+      aria-hidden="true"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <div class="package-recommender__loading-inner">
+        <div
+          class="package-recommender__loading-spinner"
+          role="status"
+          aria-label="{{ 'package_recommender.loading_label' | t | default: 'Finding your perfect package' | escape }}"
+        ></div>
+
+        <p class="package-recommender__loading-heading">
+          Finding your perfect package...
+        </p>
+
+        <ul class="package-recommender__loading-messages" aria-hidden="true">
+          <li class="package-recommender__loading-message" data-package-recommender-loading-message>
+            Checking preferences...
+          </li>
+          <li class="package-recommender__loading-message" data-package-recommender-loading-message>
+            Matching traditions...
+          </li>
+          <li class="package-recommender__loading-message" data-package-recommender-loading-message>
+            Analyzing...
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    {%- comment -%} Recommendation Result {%- endcomment -%}
+    <div
+      class="package-recommender__result"
+      data-package-recommender-result
+      hidden
+      aria-hidden="true"
+      aria-live="polite"
+    >
+      <article
+        class="package-recommender__recommendation"
+        data-package-recommender-recommendation
+        data-package="premium"
+        data-variant-id=""
+      >
+        <p class="package-recommender__recommendation-badge">
+          <span class="package-recommender__recommendation-badge-icon" aria-hidden="true">⭐</span>
+          <span class="package-recommender__recommendation-badge-text">Recommended</span>
+        </p>
+
+        <h3 class="package-recommender__recommendation-title" data-package-recommender-package-name>
+          Premium Package
+        </h3>
+
+        <p class="package-recommender__recommendation-subtitle" data-package-recommender-package-description>
+          Perfect for parents looking for
+        </p>
+
+        <ul class="package-recommender__recommendation-features" data-package-recommender-features>
+          <li class="package-recommender__recommendation-feature">
+            <span class="package-recommender__feature-icon" aria-hidden="true">✓</span>
+            <span class="package-recommender__feature-text">Personalized names</span>
+          </li>
+          <li class="package-recommender__recommendation-feature">
+            <span class="package-recommender__feature-icon" aria-hidden="true">✓</span>
+            <span class="package-recommender__feature-text">Numerology</span>
+          </li>
+          <li class="package-recommender__recommendation-feature">
+            <span class="package-recommender__feature-icon" aria-hidden="true">✓</span>
+            <span class="package-recommender__feature-text">Rashi</span>
+          </li>
+          <li class="package-recommender__recommendation-feature">
+            <span class="package-recommender__feature-icon" aria-hidden="true">✓</span>
+            <span class="package-recommender__feature-text">Nakshatra</span>
+          </li>
+          <li class="package-recommender__recommendation-feature">
+            <span class="package-recommender__feature-icon" aria-hidden="true">✓</span>
+            <span class="package-recommender__feature-text">Parent preferences</span>
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="package-recommender__btn package-recommender__btn--cta"
+          data-package-recommender-continue
+          data-package="premium"
+          data-variant-id=""
+          data-baby-type=""
+          data-birth-status=""
+          data-help-type=""
+          data-astrology=""
+        >
+          <span class="package-recommender__btn-text">
+            {%- if section.settings.cta_text != blank -%}
+              {{ section.settings.cta_text | escape }}
+            {%- else -%}
+              Continue →
+            {%- endif -%}
+          </span>
+        </button>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Package Recommender",
+  "tag": "section",
+  "class": "section-package-recommender",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main heading",
+      "default": "Let's Find Your Baby's Perfect Name"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Answer a few simple questions and we'll recommend the best option for your family."
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA text",
+      "default": "Continue →"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Package Recommender"
+    }
+  ]
+}
+{% endschema %}
